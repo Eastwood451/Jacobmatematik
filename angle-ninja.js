@@ -34,7 +34,6 @@
     let trails = []; // blade trail segments
     let popups = []; // PERFEKT/GODT/FORBI floating text
     let score = 0;
-    let lives = 3;
     let combo = 0;
     let wave = 0;
     let target = 45;
@@ -46,7 +45,6 @@
     let startedAt = Date.now();
     let tasks = 0;
     let correct = 0;
-    let gameOver = false;
     let slowMo = 0; // >0 = time scale reduced
     let villyPose = 0; // 0 idle, 1 slash (decays)
     let cutMarks = []; // {x,y,ang,life} measured angle drawn on cut
@@ -70,7 +68,6 @@
               <span>Snit <strong>45°</strong></span>
               <svg class="ag-ninja-example" viewBox="0 0 56 40" width="56" height="40" aria-hidden="true" data-ag-example></svg>
             </div>
-            <div data-ag-lives>❤️❤️❤️</div>
           </div>
           <div class="ag-ninja-canvas-wrap">
             <canvas data-ag-canvas width="720" height="480" aria-label="Ninja-bane"></canvas>
@@ -184,42 +181,18 @@
       }
     }
 
-    function loseLife(reason) {
-      lives -= 1;
+    function registerMiss(reason) {
       combo = 0;
       feedback = reason;
       popups.push({ text: "FORBI", color: "#ff8a80", x: W / 2, y: H * 0.35, life: 0.9, vy: -40 });
       updateHud();
-      if (lives <= 0) {
-        gameOver = true;
-        running = false;
-        endTrack(score >= 200);
-        showGameOver();
-      }
     }
 
     function updateHud() {
       const s = root.querySelector("[data-ag-score]");
-      const l = root.querySelector("[data-ag-lives]");
       if (s) s.textContent = `Point: ${score}` + (combo > 1 ? `  · combo ×${combo}` : "");
-      if (l) l.textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
       const fb = root.querySelector("[data-ag-fb]");
       if (fb) fb.textContent = feedback || "";
-    }
-
-    function showGameOver() {
-      const wrap = root.querySelector(".ag-ninja-canvas-wrap");
-      if (!wrap) return;
-      const overlay = document.createElement("div");
-      overlay.className = "ag-ninja-over";
-      overlay.innerHTML = `
-        <h2>${score >= 200 ? "Ninja-mester!" : "Game over"}</h2>
-        <p>Point: ${score} · Rigtige snit: ${correct}/${tasks}</p>
-        <div class="ang-actions">
-          <button type="button" class="ang-btn ang-teal" data-ag="start">Prøv igen</button>
-          <button type="button" class="ang-btn ang-quiet" data-ag="exit">Tilbage</button>
-        </div>`;
-      wrap.appendChild(overlay);
     }
 
     function burst(obj, n, speed) {
@@ -301,7 +274,7 @@
       if (hit.bomb) {
         hit.alive = false;
         burst(hit, 20, 300);
-        loseLife("Av! Du ramte Erlings kniv 🔪");
+        registerMiss("Av! Du ramte Erlings kniv 🔪");
         return;
       }
       sliceObject(hit, ang, x0, y0, x1, y1);
@@ -716,7 +689,7 @@
         obj.rot += obj.spin * dt;
         if (obj.y > H + 90 && obj.alive) {
           obj.alive = false;
-          if (!obj.bomb) loseLife("Missed! Noget faldt forbi.");
+          if (!obj.bomb) registerMiss("Missed! Noget faldt forbi.");
         }
       }
       objects = objects.filter((o) => o.alive || (o.split && o.split.t < 1.05));
@@ -757,7 +730,7 @@
     }
 
     function onDown(e) {
-      if (!running || gameOver) return;
+      if (!running) return;
       e.preventDefault();
       const p = pointerPos(e);
       swipe = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
@@ -786,11 +759,10 @@
     }
 
     function startGame() {
-      const old = root.querySelector(".ag-ninja-over");
-      old?.remove();
-      score = 0; lives = 3; combo = 0; wave = 0;
+      if (running) return;
+      score = 0; combo = 0; wave = 0;
       objects = []; particles = []; popups = []; cutMarks = []; trailPoints = [];
-      gameOver = false; running = true; slowMo = 0;
+      running = true; slowMo = 0;
       startedAt = Date.now(); tasks = 0; correct = 0;
       setTargetForWave();
       updateHud();
@@ -813,7 +785,7 @@
       if (act === "exit") {
         running = false;
         cancelAnimationFrame(raf);
-        if (!gameOver) endTrack(false);
+        endTrack(score >= 200);
         options.onExit?.();
         return;
       }
