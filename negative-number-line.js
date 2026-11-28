@@ -1,5 +1,22 @@
 /* Plus/minus bruger en retningspil. Gange bruger en række lige lange vektorer. */
 class NegativeNumberLine {
+  static banner() {
+    const ticks = ["−3", "−2", "−1", "0", "+1", "+2", "+3"];
+    return `<button type="button" class="topic-card negative-banner" data-topic="negatives">
+      <span class="nb-copy">
+        <span class="nb-topic" data-i18n-key="negative_banner_topic">Negative tal / Minus-tal</span>
+        <strong class="nb-title" data-i18n-key="negative_banner_title">Så let er det!</strong>
+        <span class="nb-cta"><span data-i18n-key="negative_banner_open">Prøv tallinjen</span> <span aria-hidden="true">↗</span></span>
+      </span>
+      <span class="nb-graph" aria-hidden="true">
+        <span class="nb-scale">
+          <span class="nb-arc"></span><span class="nb-hand"></span><span class="nb-pin"></span>
+          ${ticks.map(tick => `<span class="nb-tick"><span>${tick}</span></span>`).join("")}
+        </span>
+      </span>
+    </button>`;
+  }
+
   constructor(root, task, questionNumber, saveAnswer) {
     this.root = root;
     this.task = task;

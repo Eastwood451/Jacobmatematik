@@ -1513,6 +1513,7 @@ multiplicationColumn: {
     ];
     const card = key => {
       const topic = TOPICS[key];
+      if (key === "negatives") return NegativeNumberLine.banner();
       if (key === "clock") return clockCard();
       if (key === "tenFriends") return tenFriendsCard();
       if (key === "marleyAddition") return marleyAdditionCard();
