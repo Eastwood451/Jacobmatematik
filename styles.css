@@ -1753,9 +1753,7 @@ body.site-authenticated:has(.student-home-layout){
 .home-game-links>.home-game-banner:focus-visible{outline:3px solid #1a7358;outline-offset:5px}
 .home-game-links .runner-banner{border:3px solid #2a2148;background:linear-gradient(100deg,#2a1658 0%,#3c2788 58%,#3c2788 58%)}
 .home-game-links .runner-banner .home-game-banner-scene{background:linear-gradient(#8ecfff 0 36%,#69b15c 36% 50%,#555863 50% 100%)}
-.home-game-links .runner-banner .home-game-banner-scene::before{content:"";position:absolute;left:46%;top:50%;bottom:0;width:8px;background:repeating-linear-gradient(#ffe27a 0 12px,transparent 12px 22px)}
-.home-game-links .runner-banner-obbe{right:-2%;bottom:-8px;height:104%;z-index:3}
-.home-game-links .runner-banner-obstacle{left:4%;bottom:30%;height:44%;z-index:4}
+.home-game-links .runner-banner .home-game-banner-scene::before{display:none}
 .home-game-links .skak-banner{border:3px solid #d7a441;background:linear-gradient(100deg,#172033 0%,#243044 58%,#243044 58%)}
 .home-game-links .skak-banner .home-game-banner-scene{background:repeating-conic-gradient(#f6f0e4 0% 25%,#2f6a45 0% 50%) 0 0/40px 40px}
 .home-game-links .skak-banner-hero{right:-8%;bottom:-8px;height:112%;z-index:3}
@@ -1780,7 +1778,7 @@ body.site-authenticated:has(.student-home-layout){
 @media (prefers-reduced-motion:reduce){
   .incoming-banner-sweep,.incoming-banner-foe{animation:none!important}
 }
-@media(max-width:560px){.home-game-links .home-game-banner-copy{width:54%;padding:16px 8px 16px 14px}.home-game-links .home-game-banner-scene{width:46%}.home-game-links .home-game-banner h3{font-size:26px}.home-game-links .home-game-banner p{font-size:13px}.home-game-links .skak-banner-penguin,.home-game-links .skak-banner-poodle{display:none}.home-game-links .skak-banner-hero{right:-4%;bottom:-6px;height:104%}.home-game-links .runner-banner-obstacle{left:2%;height:40%;bottom:32%}.home-game-links .incoming-banner .home-game-banner-copy{width:52%;padding:14px 6px 14px 12px}.home-game-links .incoming-banner .home-game-banner-scene{width:54%}.home-game-links .incoming-banner-kicker{font-size:8px;letter-spacing:.12em}.home-game-links .incoming-banner h3{font-size:24px}.incoming-banner-radar{right:0;height:100%}.incoming-banner-sweep{right:0;height:100%;width:auto}.home-game-links .incoming-banner-captain{right:12%;height:104%;bottom:-8%}.incoming-banner-foe-else{left:2%;top:8%;height:36%}.incoming-banner-foe-gunnar{height:34%;bottom:2%}}
+@media(max-width:560px){.home-game-links .home-game-banner-copy{width:54%;padding:16px 8px 16px 14px}.home-game-links .home-game-banner-scene{width:46%}.home-game-links .home-game-banner h3{font-size:26px}.home-game-links .home-game-banner p{font-size:13px}.home-game-links .skak-banner-penguin,.home-game-links .skak-banner-poodle{display:none}.home-game-links .skak-banner-hero{right:-4%;bottom:-6px;height:104%}.home-game-links .incoming-banner .home-game-banner-copy{width:52%;padding:14px 6px 14px 12px}.home-game-links .incoming-banner .home-game-banner-scene{width:54%}.home-game-links .incoming-banner-kicker{font-size:8px;letter-spacing:.12em}.home-game-links .incoming-banner h3{font-size:24px}.incoming-banner-radar{right:0;height:100%}.incoming-banner-sweep{right:0;height:100%;width:auto}.home-game-links .incoming-banner-captain{right:12%;height:104%;bottom:-8%}.incoming-banner-foe-else{left:2%;top:8%;height:36%}.incoming-banner-foe-gunnar{height:34%;bottom:2%}}
 
 /* Homepage banner motion. Transform/opacity only. pointer-events stay on the links. */
 .fps-trial-entry-erling{
@@ -1829,18 +1827,22 @@ body.site-authenticated:has(.student-home-layout){
 .foodtruck-pizza svg{display:block;width:100%;height:auto}
 .foodtruck-pizza-a{left:6px;top:14px}
 .foodtruck-pizza-b{right:-10px;top:0;width:17px;height:17px;animation-duration:3.1s;animation-delay:.35s}
-.home-game-links .runner-banner .home-game-banner-scene::before{
-  bottom:auto;
-  height:220%;
-  animation:banner-runner-road .55s linear infinite;
+/* Brøk-løb banner: real gameplay loop. Other banners keep their CSS motion. */
+.runner-banner-scene .runner-banner-poster,
+.runner-banner-scene .runner-banner-loop{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 58%;
+  pointer-events:none;
+  border:0;
 }
-.home-game-links .runner-banner-obbe{
-  transform-origin:50% 100%;
-  animation:banner-obbe-run .46s ease-in-out infinite;
-}
-.home-game-links .runner-banner-obstacle{
-  transform-origin:50% 100%;
-  animation:banner-sergeant-chase .58s ease-in-out infinite;
+.runner-banner-poster{z-index:1}
+.runner-banner-loop{z-index:2}
+@media (prefers-reduced-motion:reduce){
+  .runner-banner-loop{display:none!important}
 }
 .home-game-links .skak-banner .home-game-banner-scene::after{
   content:"";
@@ -1904,21 +1906,6 @@ body.site-authenticated:has(.student-home-layout){
   40%{transform:translateY(-11px) rotate(170deg)}
   70%{transform:translateY(2px) rotate(280deg)}
 }
-@keyframes banner-runner-road{
-  from{transform:translateY(-34px)}
-  to{transform:translateY(0)}
-}
-@keyframes banner-obbe-run{
-  0%,100%{transform:translateY(0) rotate(-2deg) scaleY(1)}
-  25%{transform:translateY(-8px) rotate(2.4deg) scaleY(1.04)}
-  50%{transform:translateY(-1px) rotate(-1deg) scaleY(.96)}
-  75%{transform:translateY(-7px) rotate(2deg) scaleY(1.03)}
-}
-@keyframes banner-sergeant-chase{
-  0%,100%{transform:translate(0,0) rotate(-3deg)}
-  35%{transform:translate(5px,-6px) rotate(5deg)}
-  70%{transform:translate(-2px,-1px) rotate(-2deg)}
-}
 @keyframes banner-skak-shimmer{
   0%{transform:translateX(-25%)}
   100%{transform:translateX(45%)}
@@ -1960,8 +1947,6 @@ body.site-authenticated:has(.student-home-layout){
 @media (prefers-reduced-motion:reduce){
   .fps-trial-entry-erling,.fps-trial-entry-gunnar,.fps-trial-entry-else,.fps-trial-entry-remoulade,
   .foodtruck-luigi,.home-game-links .foodtruck-art img,.foodtruck-pizza,
-  .home-game-links .runner-banner .home-game-banner-scene::before,
-  .runner-banner-obbe,.runner-banner-obstacle,
   .home-game-links .skak-banner .home-game-banner-scene::after,
   .skak-banner-hero,.skak-banner-poodle,.skak-banner-penguin,
   .incoming-banner-captain,.incoming-banner-stars,
