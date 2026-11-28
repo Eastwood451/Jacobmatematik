@@ -1782,6 +1782,192 @@ body.site-authenticated:has(.student-home-layout){
 }
 @media(max-width:560px){.home-game-links .home-game-banner-copy{width:54%;padding:16px 8px 16px 14px}.home-game-links .home-game-banner-scene{width:46%}.home-game-links .home-game-banner h3{font-size:26px}.home-game-links .home-game-banner p{font-size:13px}.home-game-links .skak-banner-penguin,.home-game-links .skak-banner-poodle{display:none}.home-game-links .skak-banner-hero{right:-4%;bottom:-6px;height:104%}.home-game-links .runner-banner-obstacle{left:2%;height:40%;bottom:32%}.home-game-links .incoming-banner .home-game-banner-copy{width:52%;padding:14px 6px 14px 12px}.home-game-links .incoming-banner .home-game-banner-scene{width:54%}.home-game-links .incoming-banner-kicker{font-size:8px;letter-spacing:.12em}.home-game-links .incoming-banner h3{font-size:24px}.incoming-banner-radar{right:0;height:100%}.incoming-banner-sweep{right:0;height:100%;width:auto}.home-game-links .incoming-banner-captain{right:12%;height:104%;bottom:-8%}.incoming-banner-foe-else{left:2%;top:8%;height:36%}.incoming-banner-foe-gunnar{height:34%;bottom:2%}}
 
+/* Homepage banner motion. Transform/opacity only. pointer-events stay on the links. */
+.fps-trial-entry-erling{
+  transform-origin:50% 92%;
+  animation:banner-erling-breathe 3.2s ease-in-out infinite;
+}
+.fps-trial-entry-gunnar{
+  transform-origin:50% 100%;
+  animation:banner-side-sway 3.8s ease-in-out infinite;
+}
+.fps-trial-entry-else{
+  transform-origin:50% 100%;
+  animation:banner-else-sway 4.4s ease-in-out .35s infinite;
+}
+.fps-trial-entry-remoulade{
+  position:absolute;
+  z-index:4;
+  right:18%;
+  top:14%;
+  width:clamp(40px,28%,58px);
+  pointer-events:none;
+  filter:drop-shadow(0 3px 1px #0006);
+  animation:banner-remoulade-fly 3.8s linear infinite;
+}
+.fps-trial-entry-remoulade svg{display:block;width:100%;height:auto}
+.home-game-links .fps-trial-entry-remoulade{right:10%;top:16%;width:clamp(38px,32%,54px)}
+.home-game-links .foodtruck-art{position:relative;flex-shrink:0;width:78px;height:94px;align-self:center}
+.home-game-links .foodtruck-art img,.home-game-links .foodtruck-luigi{
+  display:block;
+  width:78px;
+  height:94px;
+  object-fit:cover;
+  object-position:top;
+  transform-origin:50% 100%;
+  animation:banner-luigi-bob 2.2s ease-in-out infinite;
+}
+.foodtruck-pizza{
+  position:absolute;
+  z-index:2;
+  width:22px;
+  height:22px;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 0 #0003);
+  animation:banner-pizza-toss 2.6s ease-in-out infinite;
+}
+.foodtruck-pizza svg{display:block;width:100%;height:auto}
+.foodtruck-pizza-a{left:6px;top:14px}
+.foodtruck-pizza-b{right:-10px;top:0;width:17px;height:17px;animation-duration:3.1s;animation-delay:.35s}
+.home-game-links .runner-banner .home-game-banner-scene::before{
+  bottom:auto;
+  height:220%;
+  animation:banner-runner-road .55s linear infinite;
+}
+.home-game-links .runner-banner-obbe{
+  transform-origin:50% 100%;
+  animation:banner-obbe-run .46s ease-in-out infinite;
+}
+.home-game-links .runner-banner-obstacle{
+  transform-origin:50% 100%;
+  animation:banner-sergeant-chase .58s ease-in-out infinite;
+}
+.home-game-links .skak-banner .home-game-banner-scene::after{
+  content:"";
+  position:absolute;
+  z-index:4;
+  inset:0 -70%;
+  pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,247,220,.32) 50%,transparent 62%);
+  animation:banner-skak-shimmer 5.2s ease-in-out infinite;
+}
+.home-game-links .skak-banner-hero{
+  transform-origin:50% 100%;
+  animation:banner-queen-raise 3.6s ease-in-out infinite;
+}
+.home-game-links .skak-banner-poodle{
+  transform-origin:70% 100%;
+  animation:banner-poodle-wag 1.15s ease-in-out infinite;
+}
+.home-game-links .skak-banner-penguin{
+  transform-origin:50% 100%;
+  animation:banner-penguin-hop 2.4s ease-in-out infinite;
+}
+.home-game-links .incoming-banner-captain{
+  transform-origin:50% 100%;
+  animation:banner-captain-breathe 4s ease-in-out infinite;
+}
+.incoming-banner-stars{animation:banner-stars-twinkle 3.2s ease-in-out infinite}
+.angles-card .topic-icon{
+  display:inline-block;
+  transform-origin:40% 70%;
+  animation:banner-angles-sweep 3.4s ease-in-out infinite;
+}
+.numbers-banner-art img{
+  transform-origin:50% 50%;
+  animation:banner-numbers-pan 12s ease-in-out infinite alternate;
+}
+@keyframes banner-erling-breathe{
+  0%,100%{transform:rotate(2deg) translateY(0) scale(1)}
+  50%{transform:rotate(-1.4deg) translateY(-4px) scale(1.025)}
+}
+@keyframes banner-side-sway{
+  0%,100%{transform:rotate(-7deg) translateY(0)}
+  50%{transform:rotate(-3deg) translateY(-3px)}
+}
+@keyframes banner-else-sway{
+  0%,100%{transform:rotate(7deg) translateY(0)}
+  50%{transform:rotate(3deg) translateY(-3px)}
+}
+@keyframes banner-remoulade-fly{
+  0%{transform:translate(-130%,26px) rotate(-28deg);opacity:0}
+  10%{opacity:1}
+  80%{opacity:1}
+  100%{transform:translate(90%,-90px) rotate(58deg);opacity:0}
+}
+@keyframes banner-luigi-bob{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-6px) rotate(2.2deg)}
+}
+@keyframes banner-pizza-toss{
+  0%,100%{transform:translateY(0) rotate(0)}
+  40%{transform:translateY(-11px) rotate(170deg)}
+  70%{transform:translateY(2px) rotate(280deg)}
+}
+@keyframes banner-runner-road{
+  from{transform:translateY(-34px)}
+  to{transform:translateY(0)}
+}
+@keyframes banner-obbe-run{
+  0%,100%{transform:translateY(0) rotate(-2deg) scaleY(1)}
+  25%{transform:translateY(-8px) rotate(2.4deg) scaleY(1.04)}
+  50%{transform:translateY(-1px) rotate(-1deg) scaleY(.96)}
+  75%{transform:translateY(-7px) rotate(2deg) scaleY(1.03)}
+}
+@keyframes banner-sergeant-chase{
+  0%,100%{transform:translate(0,0) rotate(-3deg)}
+  35%{transform:translate(5px,-6px) rotate(5deg)}
+  70%{transform:translate(-2px,-1px) rotate(-2deg)}
+}
+@keyframes banner-skak-shimmer{
+  0%{transform:translateX(-25%)}
+  100%{transform:translateX(45%)}
+}
+@keyframes banner-queen-raise{
+  0%,100%{transform:translateY(0) rotate(0)}
+  38%{transform:translateY(-7px) rotate(-5deg)}
+  52%{transform:translateY(-9px) rotate(-6deg)}
+  78%{transform:translateY(-2px) rotate(1.5deg)}
+}
+@keyframes banner-poodle-wag{
+  0%,100%{transform:rotate(-7deg) translateY(0)}
+  50%{transform:rotate(8deg) translateY(-3px)}
+}
+@keyframes banner-penguin-hop{
+  0%,100%{transform:translate(0,0) rotate(-4deg)}
+  18%{transform:translate(7px,-11px) rotate(0)}
+  36%{transform:translate(14px,0) rotate(5deg)}
+  54%{transform:translate(7px,-9px) rotate(0)}
+  72%{transform:translate(-5px,0) rotate(-3deg)}
+  86%{transform:translate(-2px,-6px) rotate(-1deg)}
+}
+@keyframes banner-captain-breathe{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-3px) scale(1.02)}
+}
+@keyframes banner-stars-twinkle{
+  0%,100%{opacity:.7}
+  50%{opacity:1}
+}
+@keyframes banner-angles-sweep{
+  0%,100%{transform:rotate(-8deg)}
+  50%{transform:rotate(14deg)}
+}
+@keyframes banner-numbers-pan{
+  from{transform:scale(1.05) translateX(0)}
+  to{transform:scale(1.08) translateX(-2.6%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .fps-trial-entry-erling,.fps-trial-entry-gunnar,.fps-trial-entry-else,.fps-trial-entry-remoulade,
+  .foodtruck-luigi,.home-game-links .foodtruck-art img,.foodtruck-pizza,
+  .home-game-links .runner-banner .home-game-banner-scene::before,
+  .runner-banner-obbe,.runner-banner-obstacle,
+  .home-game-links .skak-banner .home-game-banner-scene::after,
+  .skak-banner-hero,.skak-banner-poodle,.skak-banner-penguin,
+  .incoming-banner-captain,.incoming-banner-stars,
+  .angles-card .topic-icon,.numbers-banner-art img{animation:none!important}
+}
+
 /* Home cards: published skak + visual clock guide */
 .clock-home-card{display:grid;grid-template-columns:minmax(105px,42%) 1fr;align-items:center;gap:12px;text-align:left}
 .clock-card-art{display:block;width:100%;max-width:150px;justify-self:center}
