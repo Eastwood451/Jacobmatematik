@@ -4,6 +4,7 @@ import { createMinigunView, createMinigunSound } from './fps-minigun.js?v=202609
 import { buildClassrooms } from './fps-classrooms.js?v=20260914-rooms1';
 import { createGunnarProjectiles } from './fps-gunnar-projectiles.js?v=20260912-goo1';
 import { createErlingFoodProjectiles } from './fps-erling-food.js?v=20260919-remoulade1';
+import { createGunnarPickleProjectiles, nextPickleCooldown } from './fps-gunnar-pickles.js?v=20261128-gunnar-agurk1';
 import { createEnemyNavigator } from './fps-navigation.js?v=20260911-path1';
 import { createGunnarSlime } from './fps-slime.js?v=20260912-goo1';
 import { createTouchControls, touchInput, hasTouchControls } from './fps-touch.js?v=20261007-polish1';
@@ -72,6 +73,15 @@ const WORLD = 54;
 const WALL_H = 4.2;
 const colliders = [];
 const erlingFood = createErlingFoodProjectiles({
+  scene,
+  colliders,
+  onPlayerHit: () => {
+    if (gameNow() < invulnerableUntil) return gameActive;
+    hurt(null, true);
+    return gameActive;
+  },
+});
+const gunnarPickles = createGunnarPickleProjectiles({
   scene,
   colliders,
   onPlayerHit: () => {
@@ -424,6 +434,7 @@ function createErling() {
 }
 function createGunnar() {
   const enemy = createGunnarRig(gunnarTexture);
+  enemy.pickleCooldown = nextPickleCooldown();
   enemy.group.position.copy(pickSpawnPosition());
   scene.add(enemy.group);
   enemies.push(enemy);
@@ -919,6 +930,7 @@ function enterSchoolyard() {
   if (schoolyardEntered) return;
   captainHologram.hide();
   erlingFood.clear();
+  gunnarPickles.clear();
   gunnarProjectiles.clear();
   gunnarSlime.clear();
   schoolyardEntered = true;
@@ -1106,6 +1118,7 @@ function hurt(enemy, projectileHit = false) {
     document.getElementById('final-score').textContent = score;
     document.getElementById('game-over').classList.add('open');
     erlingFood.clear();
+    gunnarPickles.clear();
     elseAttacks.clear();
     return;
   }
@@ -1229,6 +1242,7 @@ controls.addEventListener('unlock', () => { clearMovementKeys(); if (gameActive)
 function resetGame(online = false) {
   minigun.reset();minigunView.hide();minigunSound.stop();
   erlingFood.clear();
+  gunnarPickles.clear();
   gunnarProjectiles.clear();
   erlingSpawnElapsed=0;
   gunnarSlime.clear();
@@ -1336,7 +1350,16 @@ function update(dt, time) {
         }
       }
       const distanceMoved = Math.hypot(ep.x - previousX, ep.z - previousZ);
-      if (enemy.type === 'gunnar') animateGunnar(enemy,dt,time,distanceMoved);
+      if (enemy.type === 'gunnar') {
+        if (!schoolyardEntered && !divisionChallenge?.active) {
+          enemy.pickleCooldown = (enemy.pickleCooldown ?? 1) - dt;
+          if (enemy.pickleCooldown <= 0) {
+            gunnarPickles.throwAt(enemy,camera.position);
+            enemy.pickleCooldown = nextPickleCooldown();
+          }
+        }
+        animateGunnar(enemy,dt,time,distanceMoved);
+      }
       else if (enemy.type === 'else') animateElse(enemy,dt,time,distanceMoved,() => spawnStompWave(enemy));
       else {
         updateErlingSwipe(enemy,{x:camera.position.x,z:camera.position.z,feet:playerMovement.bounds.min.y-.025},dt,
@@ -1365,7 +1388,11 @@ function update(dt, time) {
   }
 
   if (!gameActive) return;
-  if (!divisionChallenge?.active) erlingFood.update(dt,playerMovement.bounds);
+  if (!divisionChallenge?.active) {
+    erlingFood.update(dt,playerMovement.bounds);
+    if (!gameActive) return;
+    gunnarPickles.update(dt,playerMovement.bounds);
+  }
   if (!gameActive) return;
   updateProjectiles(dt);
   if(gameActive&&!divisionChallenge?.active){
