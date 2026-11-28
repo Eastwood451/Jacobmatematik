@@ -831,24 +831,48 @@
     function drawPlayer() {
       const sprite = img.obbe; if (!sprite) return;
       const p = project(S.x, 0, 0); if (!p) return;
-      shadow(S.x, 0, 1.0 - Math.min(0.5, S.y * 0.25));
-      const hWorld = 1.85, wWorld = hWorld * (sprite.width / sprite.height);
+      const sw = sprite.naturalWidth || sprite.width, sh = sprite.naturalHeight || sprite.height;
+      const hWorld = 1.85, wWorld = hWorld * (sw / sh);
       let ph = hWorld * p.s, pw = wWorld * p.s;
+      // Procedural run cycle is draw-only. Phase already freezes when the game is paused
+      // (update is skipped), so the current stride holds. No cycle in the air, sliding, ready or over.
       const running = S.y <= 0.001 && S.slide <= 0 && S.mode !== "ready" && S.mode !== "over";
-      const bob = running ? Math.abs(Math.sin(S.phase * 1.1)) * 0.07 : 0;
+      const cycle = S.phase;
+      const plant = Math.cos(cycle); // 1 / -1 at the two mid-strides, 0 as the legs pass
+      const passing = 1 - Math.abs(plant);
+      shadow(S.x, 0, (1.0 - Math.min(0.5, S.y * 0.25)) * (running ? 0.88 + 0.18 * Math.abs(plant) : 1));
+      const bob = running ? passing * 0.11 : 0;
       const yy = project(S.x, S.y + bob, 0).y;
       ctx.save();
       ctx.translate(p.x, yy);
       let rot = (laneX(S.lane) - S.x) * -0.12;
       if (S.stumble > 0) rot += Math.sin(S.stumble * 30) * 0.18;
       if (S.vault) rot += Math.sin(clamp(S.y / 1.6, 0, 1) * Math.PI) * 0.15;
+      if (running) rot += Math.sin(cycle) * 0.07;
       ctx.rotate(rot);
       if (S.slide > 0) { ph *= 0.55; pw *= 1.12; }
       else if (S.y > 0.02) { ph *= 1.04; pw *= 0.96; }
-      const flip = running ? Math.sin(S.phase * 0.55) < 0 : false;
-      if (flip) ctx.scale(-1, 1);
       if (S.invuln > 0 && S.invuln < 1e6 && Math.floor(S.invuln * 12) % 2 === 0) ctx.globalAlpha = 0.45;
-      ctx.drawImage(sprite, -pw / 2, -ph, pw, ph);
+      if (running) {
+        if (plant < 0) ctx.scale(-1, 1);
+        // Squeeze the legs toward the hip as they pass; keep the waist full-width with an overlap.
+        const squeeze = 1 - 0.24 * passing;
+        const beltFrac = 200 / 420, overlapFrac = 26 / 420;
+        const beltY = -ph + beltFrac * ph;
+        const upperH = (beltFrac + overlapFrac) * ph;
+        const lowerSy = Math.max(0, (beltFrac - overlapFrac) * sh);
+        const lowerDy = -ph + (lowerSy / sh) * ph;
+        const lowerDh = ph - (lowerSy / sh) * ph;
+        ctx.save();
+        ctx.translate(0, beltY);
+        ctx.scale(squeeze, 1);
+        ctx.translate(0, -beltY);
+        ctx.drawImage(sprite, 0, lowerSy, sw, sh - lowerSy, -pw / 2, lowerDy, pw, lowerDh);
+        ctx.restore();
+        ctx.drawImage(sprite, 0, 0, sw, (beltFrac + overlapFrac) * sh, -pw / 2, -ph, pw, upperH);
+      } else {
+        ctx.drawImage(sprite, -pw / 2, -ph, pw, ph);
+      }
       ctx.restore();
       ctx.globalAlpha = 1;
       if (S.slide > 0 && rand() < 0.5) S.particles.push({ x: S.x + (rand() - 0.5) * 0.6, y: 0.05, z: 0.5, vx: (rand() - 0.5) * 2, vy: 1.5, vz: 1, life: 0.4, c: "#d8cdb5", s: 0.1 });

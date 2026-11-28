@@ -20,8 +20,8 @@ assert.doesNotMatch(src, /shark|spriteShark|hvidhaj|haj/i, "haj-stien er væk");
 assert.match(src, /Når Erling, Gunnar, Else eller Kejser Dummo spærrer vejen/);
 assert.match(src, /Løb, saml stjerner og undgå forhindringerne/);
 assert.match(src, /assets\/brok-loeb\//);
-assert.match(fs.readFileSync(path.join(ROOT, "module-loader.js"), "utf8"), /brok-loeb\.js\?v=20261108-skakbrikker1/);
-assert.match(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), /module-loader\.js\?v=20261108-skakbrikker1/);
+assert.match(fs.readFileSync(path.join(ROOT, "module-loader.js"), "utf8"), /brok-loeb\.js\?v=20261128-runner-loop2/);
+assert.match(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), /module-loader\.js\?v=20261128-runner-loop2/);
 for (const id of IDS) {
   const file = path.join(ROOT, "assets", "figurer", "skak", `b-${id}.webp`);
   assert.ok(fs.existsSync(file), file);
