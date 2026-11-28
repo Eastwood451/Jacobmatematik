@@ -50,6 +50,7 @@
         <img class="fps-trial-entry-gunnar" src="assets/figurer/gunnar-gider-ik.webp" alt="">
         <img class="fps-trial-entry-erling" src="assets/figurer/erling-aergerlig.webp" alt="">
         <img class="fps-trial-entry-else" src="assets/figurer/eksamens-else.webp" alt="">
+        <span class="fps-trial-entry-remoulade"><svg viewBox="0 0 64 40" focusable="false"><rect x="4" y="22" width="56" height="12" rx="3" fill="#6b3a1f"/><rect x="6" y="24" width="52" height="7" rx="2" fill="#8a4a24"/><path d="M8 22c6-8 14-8 22-4 8-6 18-7 26 2-8 3-18 2-26 4-8-1-16 0-22-2z" fill="#6fbf4a"/><ellipse cx="32" cy="18" rx="22" ry="7" fill="#f0d34a"/><circle cx="20" cy="17" r="2.2" fill="#f7e48a"/><circle cx="30" cy="15" r="1.8" fill="#f7e48a"/><circle cx="42" cy="18" r="2" fill="#e8c33a"/><path d="M38 14c6 0 10 4 8 7-4 1-8-1-10-4 0-2 1-3 2-3z" fill="#ef8a7a"/></svg></span>
       </div>`;
     intro.appendChild(card);
   }

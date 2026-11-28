@@ -118,7 +118,7 @@
     },
     "fps-trial-entry": {
       css: [],
-      js: ["fps-trial-entry.js?v=20260920-cinematic-world4"],
+      js: ["fps-trial-entry.js?v=20261128-banners-anim1"],
       ready: () => true,
     },
     skak: {
