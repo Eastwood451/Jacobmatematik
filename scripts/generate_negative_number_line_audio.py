@@ -1,30 +1,77 @@
 #!/usr/bin/env python3
 """Generate Danish TTS clips for the negative-number-line lesson.
 
-Preferred engine: edge-tts da-DK-ChristelNeural (the site's professional
-teacher voice, already used for angles and plus-penalhus). If Microsoft's
-Danish voices return no audio, fall back to the free local neural voice
-Piper da_DK-talesyntese-medium (22.05 kHz, NST/Språkbanken, CC0).
+Engine: edge-tts da-DK-ChristelNeural (the site's professional teacher
+voice, already used for angles and plus-penalhus). If Christel is
+completely unavailable, the script can be run with VOICE=da-DK-JeppeNeural.
+There is no Piper fallback.
 
-All clips are loudness-normalized and encoded as 96 kbit/s MP3, matching
-the other lesson-audio scripts.
+Clips are loudness-normalized and encoded as 96 kbit/s MP3.
 """
+from __future__ import annotations
+
 import asyncio
+import json
 import os
 import subprocess
 import sys
-import wave
 from pathlib import Path
+
+import certifi
+if os.environ.get("CODEX_PROXY_CERT"):
+    certifi.where = lambda: os.environ["CODEX_PROXY_CERT"]
+
+import edge_tts
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "assets" / "negative-tal"
-PIPER_MODEL = Path(os.environ.get(
-    "PIPER_DA_MODEL",
-    "/tmp/piper/voices/da_DK-talesyntese-medium.onnx",
-))
-CHRISTEL = "da-DK-ChristelNeural"
-CHRISTEL_RATE = "-5%"
-PIPER_LENGTH = 1.1  # slightly slower, clearer teaching pace
+VOICE = os.environ.get("VOICE", "da-DK-ChristelNeural")
+RATE = os.environ.get("TTS_RATE", "-5%")
+PROGRESS = OUTPUT / ".generation-progress.json"
+
+ONES = {
+    1: "et", 2: "to", 3: "tre", 4: "fire", 5: "fem",
+    6: "seks", 7: "syv", 8: "otte", 9: "ni",
+}
+# "en gange" is the natural reading in multiplication tables.
+GANGES_ONE = "en"
+TEENS = {
+    10: "ti", 11: "elleve", 12: "tolv", 13: "tretten", 14: "fjorten",
+    15: "femten", 16: "seksten", 17: "sytten", 18: "atten", 19: "nitten",
+}
+TENS = {
+    20: "tyve", 30: "tredive", 40: "fyrre", 50: "halvtreds",
+    60: "tres", 70: "halvfjerds", 80: "firs", 90: "halvfems",
+}
+
+
+def danish_number(n: int) -> str:
+    if n < 0:
+        return "minus " + danish_number(-n)
+    if n == 0:
+        return "nul"
+    if n < 10:
+        return ONES[n]
+    if n < 20:
+        return TEENS[n]
+    if n < 100:
+        tens, ones = divmod(n, 10)
+        if ones == 0:
+            return TENS[n]
+        unit = "en" if ones == 1 else ONES[ones]
+        return unit + "og" + TENS[tens * 10]
+    if n == 100:
+        return "hundrede"
+    if n < 200:
+        return "hundrede og " + danish_number(n - 100)
+    if n < 1000:
+        hundreds, rest = divmod(n, 100)
+        head = ONES[hundreds] + " hundrede"
+        if rest == 0:
+            return head
+        return head + " og " + danish_number(rest)
+    return str(n)
+
 
 PHRASES = [
     ("start", "Hvor starter du?"),
@@ -38,9 +85,9 @@ PHRASES = [
 
 GANGE_PHRASES = [
     ("positive-start", "Start med de positive tal. Hvad er"),
-    ("positive-eksempel", "Start med de positive tal. Hvad er 2 gange plus 3?"),
-    ("positive-dobbelt", "Start med de positive tal. Hvad er 2 gange 3?"),
-    ("eksempel", "2 gange 3 er 6."),
+    ("positive-eksempel", "Start med de positive tal. Hvad er to gange plus tre?"),
+    ("positive-dobbelt", "Start med de positive tal. Hvad er to gange tre?"),
+    ("eksempel", "To gange tre er seks."),
     ("vending", "Minus vender retningen."),
     ("vend-igen", "Endnu et minus vender retningen endnu en gang!"),
     ("plus", "plus"),
@@ -69,123 +116,158 @@ def jobs():
     for stem, text in GANGE_PHRASES:
         items.append((gange / f"{stem}.mp3", text))
     for n in PLAIN:
-        items.append((gange / f"{n}.mp3", str(n)))
+        items.append((gange / f"{n}.mp3", danish_number(n)))
     for n in GANGES:
-        items.append((gange / f"{n}-gange.mp3", f"{n} gange"))
+        word = GANGES_ONE if n == 1 else danish_number(n)
+        items.append((gange / f"{n}-gange.mp3", f"{word} gange"))
     for n in ERS:
-        items.append((gange / f"{n}-er.mp3", f"{n} er"))
+        items.append((gange / f"{n}-er.mp3", f"{danish_number(n)} er"))
     return items
 
 
-def encode(wav: Path, final: Path) -> None:
+def encode(raw: Path, final: Path) -> None:
     subprocess.run(
         [
-            "ffmpeg", "-y", "-loglevel", "error", "-i", str(wav),
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(raw),
             "-af", "loudnorm=I=-16:TP=-1.5:LRA=7,alimiter=limit=0.95",
             "-codec:a", "libmp3lame", "-b:a", "96k", str(final),
         ],
         check=True,
     )
-    wav.unlink(missing_ok=True)
-
-
-async def christel_available() -> bool:
-    try:
-        import edge_tts
-    except ImportError:
-        return False
-    raw = Path("/tmp/nl-christel-probe.mp3")
     raw.unlink(missing_ok=True)
-    try:
-        await edge_tts.Communicate("Flot!", CHRISTEL, rate=CHRISTEL_RATE).save(str(raw))
-        return raw.exists() and raw.stat().st_size > 500
-    except Exception as exc:
-        print("Christel unavailable:", type(exc).__name__, exc, flush=True)
-        return False
 
 
-def is_fresh(final: Path) -> bool:
-    if not final.exists() or final.stat().st_size < 1000:
-        return False
+def load_progress() -> set[str]:
+    if not PROGRESS.exists():
+        return set()
     try:
-        out = subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_entries", "format=bit_rate",
-             "-of", "default=noprint_wrappers=1:nokey=1", str(final)],
-            text=True,
-        ).strip()
-        return int(out) >= 80000
+        return set(json.loads(PROGRESS.read_text()))
     except Exception:
-        return False
+        return set()
 
 
-async def synth_christel(text: str, raw: Path) -> None:
-    import edge_tts
+def save_progress(done: set[str]) -> None:
+    PROGRESS.write_text(json.dumps(sorted(done), indent=0))
+
+
+async def synthesize(text: str, raw: Path) -> None:
     last = None
-    for attempt in range(20):
+    # edge-tts 7.4.1 retries ConnectionClosedBeforeAudio internally.
+    # Use a longer delay so Danish voices can recover between attempts.
+    outer_waits = [5]
+    for attempt, wait in enumerate(outer_waits):
         try:
             raw.unlink(missing_ok=True)
-            await edge_tts.Communicate(text, CHRISTEL, rate=CHRISTEL_RATE).save(str(raw))
+            comm = edge_tts.Communicate(
+                text, VOICE, rate=RATE, max_retries=2, retry_delay=5
+            )
+            await comm.save(str(raw))
             if raw.exists() and raw.stat().st_size > 500:
                 return
             last = RuntimeError(f"empty audio for {text!r}")
         except Exception as exc:
+            extra = ""
+            if getattr(exc, "close_code", None) is not None:
+                extra = f" close_code={exc.close_code}"
             last = exc
-            print(f"  retry {attempt+1}/20 {type(exc).__name__} for {text!r}", flush=True)
-        await asyncio.sleep(min(60, 4 * (attempt + 1)))
+            print(
+                f"  retry {attempt + 1}/{len(outer_waits)} {type(exc).__name__}{extra}"
+                f" for {text!r}; sleep {wait}s",
+                flush=True,
+            )
+        await asyncio.sleep(wait)
     raise last
 
 
-def synth_piper(text: str, wav: Path, voice) -> None:
-    from piper import SynthesisConfig
-    cfg = SynthesisConfig(length_scale=PIPER_LENGTH)
-    wav.parent.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(wav), "wb") as f:
-        voice.synthesize_wav(text, f, syn_config=cfg)
+async def voice_available(voice: str) -> bool:
+    raw = Path("/tmp") / f"nl-voice-probe-{voice}.mp3"
+    raw.unlink(missing_ok=True)
+    try:
+        await edge_tts.Communicate("Hvor starter du?", voice, rate=RATE).save(str(raw))
+        return raw.exists() and raw.stat().st_size > 500
+    except Exception as exc:
+        print(f"{voice} unavailable: {type(exc).__name__}: {exc}", flush=True)
+        return False
+
+
+async def create(final: Path, text: str) -> None:
+    final.parent.mkdir(parents=True, exist_ok=True)
+    raw = final.parent / f".{final.stem}-raw.mp3"
+    await synthesize(text, raw)
+    encode(raw, final)
 
 
 async def main() -> None:
+    global VOICE
     items = jobs()
-    force = os.environ.get("FORCE_ENGINE", "").lower()
-    if force == "piper":
-        use_christel = False
-    elif force == "christel":
-        use_christel = True
-    else:
-        use_christel = await christel_available()
-    engine = f"edge-tts {CHRISTEL} rate={CHRISTEL_RATE}" if use_christel else f"piper {PIPER_MODEL.name} length={PIPER_LENGTH}"
-    print(f"generating {len(items)} clips with {engine}", flush=True)
+    print(f"planned {len(items)} clips", flush=True)
 
-    piper_voice = None
-    if not use_christel:
-        from piper import PiperVoice
-        if not PIPER_MODEL.exists():
-            sys.exit(f"missing Piper model: {PIPER_MODEL}")
-        piper_voice = PiperVoice.load(str(PIPER_MODEL))
-
-    for final, text in items:
-        final.parent.mkdir(parents=True, exist_ok=True)
-        if is_fresh(final) and os.environ.get("FORCE_ENGINE", "").lower() != "piper":
-            print("skip", final.relative_to(ROOT), flush=True)
-            continue
-        if use_christel:
-            raw = final.parent / f".{final.stem}-raw.mp3"
-            await synth_christel(text, raw)
-            # edge-tts already writes mp3; re-encode for loudnorm/96k
-            wav = final.parent / f".{final.stem}-raw.wav"
-            subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), str(wav)],
-                check=True,
-            )
-            raw.unlink(missing_ok=True)
-            encode(wav, final)
+    if not await voice_available(VOICE):
+        if VOICE == "da-DK-ChristelNeural":
+            print("Christel failed the probe; trying da-DK-JeppeNeural", flush=True)
+            if await voice_available("da-DK-JeppeNeural"):
+                VOICE = "da-DK-JeppeNeural"
+            else:
+                print("Both da-DK-ChristelNeural and da-DK-JeppeNeural failed. Stopping.", file=sys.stderr)
+                sys.exit(2)
         else:
-            wav = final.parent / f".{final.stem}-raw.wav"
-            synth_piper(text, wav, piper_voice)
-            encode(wav, final)
-        print("ok", final.relative_to(ROOT), flush=True)
+            print(f"{VOICE} failed the probe. Stopping.", file=sys.stderr)
+            sys.exit(2)
 
-    Path(ROOT / "scripts" / ".negative-tal-voice-engine").write_text(engine + "\n")
-    print("done", len(items), "with", engine)
+    print(f"generating {len(items)} clips with {VOICE} rate={RATE}", flush=True)
+    done = load_progress()
+    pending = []
+    for final, text in items:
+        rel = str(final.relative_to(ROOT))
+        if rel in done and final.exists() and final.stat().st_size > 1000:
+            print("skip", rel, flush=True)
+        else:
+            pending.append((final, text))
+    # Prefer short, previously-untried number clips before longer leftover phrases.
+    pending.sort(key=lambda item: (len(item[1]), item[0].name))
+
+    # Fail fast during a burst, then wait and retry the leftovers in waves.
+    for wave in range(1, 9):
+        if not pending:
+            break
+        print(f"wave {wave}: {len(pending)} pending, {len(done)} done", flush=True)
+        still: list[tuple[Path, str]] = []
+        streak = 0
+        for i, (final, text) in enumerate(pending):
+            rel = str(final.relative_to(ROOT))
+            try:
+                await create(final, text)
+                done.add(rel)
+                save_progress(done)
+                print("ok", rel, "total", len(done), flush=True)
+                streak = 0
+                await asyncio.sleep(8)
+            except Exception as exc:
+                code = getattr(exc, "close_code", None)
+                print("FAIL", final.name, type(exc).__name__, f"close_code={code}", flush=True)
+                still.append((final, text))
+                streak += 1
+                # Abort the wave early during a rate-limit burst; retry after cooling.
+                if streak >= 3:
+                    leftover = pending[i + 1:]
+                    print(f"circuit open after 3 failures; deferring {len(leftover)} more (trying those first next wave)", flush=True)
+                    # Untried clips first next wave, recent failures last.
+                    still = leftover + still
+                    break
+                await asyncio.sleep(6)
+        pending = still
+        if pending:
+            pause = 90 * wave
+            print(f"{len(pending)} left after wave {wave}; cooling {pause}s", flush=True)
+            await asyncio.sleep(pause)
+
+    if pending:
+        print("gave up on", [p.name for p, _ in pending], file=sys.stderr)
+        sys.exit(1)
+
+    if PROGRESS.exists():
+        PROGRESS.unlink()
+    print("done", len(items), "with", VOICE, "rate=" + RATE)
 
 
 if __name__ == "__main__":
