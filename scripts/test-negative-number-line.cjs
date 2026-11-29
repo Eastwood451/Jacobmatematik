@@ -19,7 +19,7 @@ async function test() {
       window.played = [];
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
-        this.addEventListener("playing", () => window.played.push(this.currentSrc.split("/").pop()), { once:true });
+        this.addEventListener("playing", () => window.played.push(this.currentSrc.split("/").pop().split("?")[0]), { once:true });
         return play.call(this);
       };
     });
