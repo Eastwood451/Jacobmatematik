@@ -100,6 +100,34 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jacobmatematik.dk/en/for-teachers/"/>
   </url>
   <url>
+    <loc>https://jacobmatematik.dk/vinkler/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="da" href="https://jacobmatematik.dk/vinkler/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jacobmatematik.dk/en/angles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jacobmatematik.dk/en/angles/"/>
+  </url>
+  <url>
+    <loc>https://jacobmatematik.dk/en/angles/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="da" href="https://jacobmatematik.dk/vinkler/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jacobmatematik.dk/en/angles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jacobmatematik.dk/en/angles/"/>
+  </url>
+  <url>
+    <loc>https://jacobmatematik.dk/incoming/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="da" href="https://jacobmatematik.dk/incoming/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jacobmatematik.dk/en/incoming/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jacobmatematik.dk/en/incoming/"/>
+  </url>
+  <url>
+    <loc>https://jacobmatematik.dk/en/incoming/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="da" href="https://jacobmatematik.dk/incoming/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jacobmatematik.dk/en/incoming/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jacobmatematik.dk/en/incoming/"/>
+  </url>
+  <url>
     <loc>https://jacobmatematik.dk/fps.html</loc>
     <lastmod>2026-11-05</lastmod>
   </url>
