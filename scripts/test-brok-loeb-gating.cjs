@@ -109,7 +109,7 @@ const css = ["styles.css", "cinematic-theme.css", "brok-loeb.css"].map((p) => fs
     assert.equal(await page.locator(".runner-card").count(), 1, "Jacobs elevprofil ser kortet");
     assert.equal(await page.locator(".runner-banner").count(), 1, "Jacobs elevprofil ser Brøk-løb-banneret");
     assert.equal(await page.locator(".skak-banner").count(), 1, "Jacobs elevprofil ser Skak-banneret");
-    assert.equal(await page.locator(".home-game-links > *").count(), 5, "banner-rækken har FPS, Foodtruck, Incoming, Brøk-løb og Skak");
+    assert.equal(await page.locator(".home-game-links > *").count(), 6, "banner-rækken har FPS, Foodtruck, Incoming, Villy, Brøk-løb og Skak");
     assert.equal(await page.locator('[data-action="fraction-runner"]').first().evaluate((el) => el.classList.contains("runner-banner")), true, "?start=runner rammer banneret, som har samme action som kortet");
     const OUT = process.env.BL_OUT || "test-results/brok-loeb"; fs.mkdirSync(OUT, { recursive: true });
     await page.waitForFunction(() => [...document.querySelectorAll(".home-game-links img")].every((img) => img.complete && img.naturalWidth > 0));
@@ -174,7 +174,7 @@ const css = ["styles.css", "cinematic-theme.css", "brok-loeb.css"].map((p) => fs
       assert.equal(await page.locator(".runner-card").count(), 1, `${role} ${id} ser Brøk-løb-kortet`);
       assert.equal(await page.locator(".runner-banner").count(), 1, `${role} ${id} ser Brøk-løb-banneret`);
       assert.equal(await page.locator(".skak-banner").count(), 1, `${role} ${id} ser Skak-banneret`);
-      assert.equal(await page.locator(".home-game-links > *").count(), 5, `${role} ${id} ser alle fem hjemmebannere`);
+      assert.equal(await page.locator(".home-game-links > *").count(), 6, `${role} ${id} ser alle seks hjemmebannere`);
       assert.equal(await page.locator(".angles-card").count(), 1, "vinkler følger gameModuleEnabled ligesom de andre spil");
       if (id === "ordinary-student") {
         await page.waitForFunction(() => [...document.querySelectorAll(".home-game-links img")].every((img) => img.complete && img.naturalWidth > 0));
