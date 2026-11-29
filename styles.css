@@ -1844,6 +1844,29 @@ body.site-authenticated:has(.student-home-layout){
 @media (prefers-reduced-motion:reduce){
   .runner-banner-loop{display:none!important}
 }
+/* Erling FPS banner: real gameplay loop (school + Eksamens-Else). */
+.home-game-links .fps-banner-scene{
+  overflow:hidden;
+  background:#0b2948;
+}
+.home-game-links .fps-banner-scene .fps-banner-poster,
+.home-game-links .fps-banner-scene .fps-banner-loop{
+  position:absolute;
+  inset:0;
+  bottom:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 46%;
+  pointer-events:none;
+  border:0;
+  filter:none;
+}
+.fps-banner-poster{z-index:1}
+.fps-banner-loop{z-index:2}
+@media (prefers-reduced-motion:reduce){
+  .fps-banner-loop{display:none!important}
+}
 .home-game-links .skak-banner .home-game-banner-scene::after{
   content:"";
   position:absolute;
