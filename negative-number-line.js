@@ -128,7 +128,7 @@ class NegativeNumberLine {
   play(clip, after = null) {
     this.audio.onended = null;
     this.pauseAudio();
-    this.audio.src = `assets/negative-tal/${clip}.mp3?v=20261129-talesyntese1`;
+    this.audio.src = `assets/negative-tal/${clip}.mp3?v=20261129-christel1`;
     this.audio.onended = after;
     // Tekst, nedtælling og animation følger samme tidsplan, også uden lyd.
     this.audio.play().catch(() => {});
