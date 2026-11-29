@@ -114,6 +114,8 @@ async function shot(page, name) {
       await shot(page, `06-ninja-ready-${label}.png`);
       await page.locator('[data-ag="start"]').click();
       await page.waitForTimeout(500);
+      const hint = page.locator("[data-ag-hint]");
+      assert(await hint.isHidden(), "Eleven får først tid til selv at finde snittet");
       await shot(page, `07a-ninja-air-${label}.png`);
       // Simulate a swipe on canvas (45° CCW from horizontal)
       const canvas = page.locator("[data-ag-canvas]");
@@ -131,6 +133,9 @@ async function shot(page, name) {
       await shot(page, `07b-ninja-mid-slice-${label}.png`);
       await page.waitForTimeout(700);
       await shot(page, `07-ninja-play-${label}.png`);
+      await hint.waitFor({ state:"visible", timeout:11000 });
+      const target = parseInt(await page.locator("[data-ag-target] strong").textContent(), 10);
+      assert.equal(await hint.evaluate(el => el.style.getPropertyValue("--ag-hint-angle")), -target + "deg");
       await page.locator('[data-ag="exit"]').first().click();
       await page.waitForSelector("[data-ang-hub]");
 

@@ -558,7 +558,7 @@
     "ui_straight_means_exactly_180_like_a": { da: "Lige betyder præcis 180° – som en flad linje.", en: "Straight means exactly 180° – like a flat line." },
     "ui_the_angle_opens_press_stop_when": { da: "Vinklen åbner – tryk STOP! når den rammer målet.", en: "The angle opens – press STOP! when it reaches the target." },
     "ui_target": { da: "· mål", en: "· target" },
-    "ui_the_dashed_line_on_each_object": { da: "Den stiplede linje på hver ting er vandret (0°). Vinklen måles mod uret 0–180°. Swipe-retning betyder ikke noget. Undgå 🔪 – det er Erlings kniv!", en: "The dashed line on each object is horizontal (0°). The angle is measured counterclockwise from 0–180°. Swipe direction does not matter. Avoid 🔪 – that is Isaac Isuck's knife!" },
+    "ninja_swipe_instructions": { da: "Mål vinklen mod uret fra vandret. Du kan snitte i begge retninger. Efter 8 sekunder uden et rigtigt snit viser en pil vej. Undgå Erlings kniv!", en: "Measure the angle counterclockwise from horizontal. You can slice in either direction. After 8 seconds without a correct cut, an arrow shows the way. Avoid Isaac Isuck's knife!" },
     "ui_obtuse": { da: "stump", en: "obtuse" },
     "ui_straight": { da: "lige", en: "straight" },
     "ui_dennis_is_walking": { da: "Dennis går…", en: "Dennis is walking…" },

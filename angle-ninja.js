@@ -3,6 +3,7 @@
   "use strict";
 
   const CORE = () => window.JacobAnglesCore;
+  const HINT_DELAY_MS = 8000;
   const EX_ID = "angle_ninja";
   const EX_NAME = "Villy Vinkelninja";
 
@@ -47,7 +48,8 @@
     let correct = 0;
     let slowMo = 0; // >0 = time scale reduced
     let villyPose = 0; // 0 idle, 1 slash (decays)
-    let cutMarks = []; // {x,y,ang,life} measured angle drawn on cut
+    let hintDueAt = 0;
+    let hiddenAt = null;
 
     track("exercise_start");
 
@@ -71,19 +73,37 @@
           </div>
           <div class="ag-ninja-canvas-wrap">
             <canvas data-ag-canvas width="720" height="480" aria-label="Ninja-bane"></canvas>
+            <div class="ag-ninja-hint" data-ag-hint hidden>
+              <span>Hint</span><span class="ag-hint-direction" aria-hidden="true"><i></i></span>
+            </div>
             <div class="ag-ninja-villy" data-ag-villy aria-hidden="true"></div>
           </div>
           <p class="ag-msg" data-ag-fb role="status"></p>
           <div class="ang-actions">
             <button type="button" class="ang-btn ang-teal" data-ag="start">Start snit!</button>
           </div>
-          <p class="ang-sub" style="text-align:center">Den stiplede linje på hver ting er vandret (0°). Vinklen måles mod uret 0–180°. Swipe-retning betyder ikke noget. Undgå 🔪 – det er Erlings kniv!</p>
+          <p class="ang-sub" style="text-align:center">Mål vinklen mod uret fra vandret. Du kan snitte i begge retninger. Efter 8 sekunder uden et rigtigt snit viser en pil vej. Undgå Erlings kniv!</p>
         </div>
       </section>`;
 
     canvas = root.querySelector("[data-ag-canvas]");
     ctx = canvas.getContext("2d");
     const villyEl = root.querySelector("[data-ag-villy]");
+
+    const hint = root.querySelector("[data-ag-hint]");
+    function resetHint() {
+      hint.hidden = true;
+      hintDueAt = performance.now() + HINT_DELAY_MS;
+    }
+
+    function onVisibilityChange() {
+      if (!running) return;
+      if (document.hidden) hiddenAt = performance.now();
+      else if (hiddenAt !== null) {
+        hintDueAt += performance.now() - hiddenAt;
+        hiddenAt = null;
+      }
+    }
 
     function paintVilly(slash) {
       // Kid-friendly SVG ninja; slash pose tilts katana.
@@ -153,6 +173,7 @@
         if (strong) strong.textContent = target + "°";
         else el.innerHTML = `Snit <strong>${target}°</strong>`;
       }
+      hint.style.setProperty("--ag-hint-angle", -target + "deg");
       exampleIcon(target);
     }
 
@@ -222,13 +243,13 @@
         vx1: obj.vx - 80, vy1: obj.vy - 40,
         vx2: obj.vx + 80, vy2: obj.vy - 40,
       };
-      cutMarks.push({ x: obj.x, y: obj.y, ang, life: 1.1 });
       const perfect = Math.abs(ang - target) <= 3;
       const good = Math.abs(ang - target) <= 8;
       tasks += 1;
       villyPose = 0.35;
       paintVilly(true);
       if (perfect || good) {
+        resetHint();
         correct += 1;
         combo += 1;
         const pts = (perfect ? 100 : 60) + combo * 10;
@@ -437,20 +458,6 @@
       else if (obj.kind.id === "melon") drawMelon(obj.r);
       else if (obj.kind.id === "pizza") drawPizza(obj.r);
       else drawBamboo(obj.r);
-      // dashed horizontal reference = 0°
-      ctx.strokeStyle = "#fff9ef";
-      ctx.setLineDash([7, 5]);
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-obj.r * 0.95, 0);
-      ctx.lineTo(obj.r * 0.95, 0);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      // tiny 0° tick
-      ctx.fillStyle = "#fff9efcc";
-      ctx.font = "bold 11px system-ui";
-      ctx.textAlign = "left";
-      ctx.fillText("0°", obj.r * 0.55, -6);
     }
 
     function drawDojoBg() {
@@ -505,39 +512,6 @@
         ctx.lineTo(x, H);
         ctx.stroke();
       }
-    }
-
-    function drawAngleOnCut(mark) {
-      const { x, y, ang, life } = mark;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, life));
-      ctx.translate(x, y);
-      const r = 28;
-      const rad = (ang * Math.PI) / 180;
-      ctx.strokeStyle = "#fff9ef88";
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-36, 0);
-      ctx.lineTo(36, 0);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(rad) * 36, -Math.sin(rad) * 36);
-      ctx.strokeStyle = "#e3a521";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, -rad, true);
-      ctx.strokeStyle = "#ffd54f";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = "#ffd54f";
-      ctx.font = "bold 16px system-ui";
-      ctx.textAlign = "center";
-      ctx.fillText(ang + "°", Math.cos(rad / 2) * (r + 14), -Math.sin(rad / 2) * (r + 14));
-      ctx.restore();
     }
 
     function drawSplit(obj) {
@@ -624,8 +598,6 @@
       }
       ctx.globalAlpha = 1;
 
-      for (const m of cutMarks) drawAngleOnCut(m);
-
       drawBladeTrail();
 
       if (swipe && trailPoints.length < 2) {
@@ -702,8 +674,7 @@
       }
       particles = particles.filter((p) => p.life > 0);
 
-      for (const m of cutMarks) m.life -= dt * 0.9;
-      cutMarks = cutMarks.filter((m) => m.life > 0);
+      if (hint.hidden && !document.hidden && now >= hintDueAt) hint.hidden = false;
 
       for (const pop of popups) {
         pop.y += pop.vy * dt;
@@ -761,7 +732,7 @@
     function startGame() {
       if (running) return;
       score = 0; combo = 0; wave = 0;
-      objects = []; particles = []; popups = []; cutMarks = []; trailPoints = [];
+      objects = []; particles = []; popups = []; trailPoints = [];
       running = true; slowMo = 0;
       startedAt = Date.now(); tasks = 0; correct = 0;
       setTargetForWave();
@@ -769,6 +740,8 @@
       feedback = "Swipe!";
       spawnTimer = 0.25;
       lastT = performance.now();
+      hiddenAt = document.hidden ? lastT : null;
+      resetHint();
       // Pre-seed a couple objects so the first screenshot isn't empty
       spawn();
       spawn();
@@ -799,6 +772,7 @@
     canvas.addEventListener("touchmove", onMove, { passive: false });
     canvas.addEventListener("touchend", onUp, { passive: false });
     root.addEventListener("click", onClick);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     exampleIcon(45);
     draw();
 
@@ -813,6 +787,7 @@
       canvas.removeEventListener("touchmove", onMove);
       canvas.removeEventListener("touchend", onUp);
       root.removeEventListener("click", onClick);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       root.innerHTML = "";
     };
   }
