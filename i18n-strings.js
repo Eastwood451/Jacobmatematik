@@ -823,6 +823,8 @@
     "ui_tight_space_think_in_45_turns": { da: "Begrænset plads. Tænk i 45°-drej.", en: "Tight space. Think in 45° turns." },
     "ui_last_level_several_turns_in_a": { da: "Sidste niveau: flere drej i træk.", en: "Last level: several turns in a row." },
     "ui_villy_the_angle_ninja": { da: "Villy Vinkelninja", en: "Villy the angle ninja" },
+    "ninja_banner_pitch": { da: "Snit melonen i 45°!", en: "Slice the melon at 45°!" },
+    "ninja_banner_play": { da: "Spil nu →", en: "Play now →" },
     "ui_ninja_master": { da: "Ninja-mester!", en: "Ninja master!" },
     "ui_game_over": { da: "Game over", en: "Game over" },
     "ui_ow_you_hit_isaac_isucks_knife": { da: "Av! Du ramte Erlings kniv 🔪", en: "Ow! You hit Isaac Isuck’s knife 🔪" },

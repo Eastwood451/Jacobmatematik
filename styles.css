@@ -1976,4 +1976,64 @@ body.site-authenticated:has(.student-home-layout){
 .clock-card-copy strong{font:inherit;font-weight:800}
 .clock-card-copy small{line-height:1.35}
 .skak-card .topic-icon{font-size:1.45rem}
+.home-game-links .ninja-banner {
+  --ninja-loop: 3.6s;
+  border: 3px solid #57305a; padding: 0; text-align: left; cursor: pointer;
+  background: linear-gradient(115deg,#291334 12%,#54224b 62%,#723853);
+}
+.home-game-links .ninja-copy { display: grid; width: 52%; align-content: center; justify-items: start; padding: 16px 0 16px 19px; }
+.ninja-name {
+  display: block; max-width: 9ch; color: #fff1ad;
+  font: italic 900 clamp(25px,2.3vw,35px)/.98 system-ui,sans-serif;
+  letter-spacing: -.055em; text-shadow: 2px 3px 0 #201027;
+}
+.ninja-pitch { margin-top: 8px; color: #fff4ef; font: 700 14px/1.3 system-ui,sans-serif; }
+.ninja-banner .home-game-banner-cta { background: #ffb392; }
+.home-game-links .ninja-dojo {
+  width: 48%; background: radial-gradient(ellipse at 64% 42%,#ffdda1 0 27%,transparent 28%),
+    repeating-linear-gradient(90deg,transparent 0 34px,#85435826 35px 38px),
+    linear-gradient(155deg,#d87980,#efaaa0 66%,#bb7377 67%,#a05b73);
+  clip-path: polygon(10% 0,100% 0,100% 100%,0 100%);
+}
+.home-game-links .ninja-dojo .ninja-villy {
+  left: 0; bottom: 7%; width: 65%; height: auto; z-index: 2;
+  transform-origin: 40% 88%; animation: ninja-pounce var(--ninja-loop) ease-in-out infinite;
+}
+.ninja-melon { position: absolute; left: 52%; top: 24%; width: min(37%,82px); aspect-ratio: 1; animation: ninja-toss var(--ninja-loop) ease-in-out infinite; }
+.ninja-melon i {
+  position: absolute; inset: 0; border: 4px solid #235b42; border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #c2eb90;
+  background: radial-gradient(ellipse at 33% 34%,#52223a 0 3%,transparent 4%),
+    radial-gradient(ellipse at 64% 56%,#52223a 0 3%,transparent 4%),
+    radial-gradient(ellipse at 48% 73%,#52223a 0 3%,transparent 4%),#ff646b;
+}
+.ninja-melon i:first-child { clip-path: polygon(0 0,100% 0,0 100%); animation: ninja-half-up var(--ninja-loop) ease-in-out infinite; }
+.ninja-melon i:last-child { clip-path: polygon(100% 0,100% 100%,0 100%); animation: ninja-half-down var(--ninja-loop) ease-in-out infinite; }
+.ninja-swipe {
+  position: absolute; z-index: 3; left: 42%; top: 62%; width: 56%; height: 4px;
+  border-radius: 100%; background: white; box-shadow: 0 0 7px #fff8a5;
+  transform-origin: left; animation: ninja-swipe var(--ninja-loop) ease-out infinite;
+}
+.ninja-hit {
+  position: absolute; right: 6%; top: 8%; z-index: 4; color: #371935;
+  font: italic 1000 clamp(17px,2vw,25px)/1 system-ui,sans-serif;
+  text-shadow: 1px 2px #fff2ae; animation: ninja-hit var(--ninja-loop) ease-out infinite;
+}
+@keyframes ninja-pounce {
+  0%,18%,85%,100% { transform: translate(0,0) rotate(-5deg); }
+  32% { transform: translate(-3%,3%) rotate(-12deg) scale(1.04,.9); }
+  47%,54% { transform: translate(24%,-24%) rotate(-16deg); }
+  70% { transform: translate(3%,1%) rotate(4deg) scale(1.04,.94); }
+}
+@keyframes ninja-toss { 0%,100% { transform: translate(-9%,125%) rotate(-24deg); opacity: 0; } 15% { opacity: 1; } 37%,54% { transform: translate(0,0); opacity: 1; } 81%,99% { transform: translate(0,87%); opacity: 0; } }
+@keyframes ninja-half-up { 0%,44%,100% { transform: none; } 64%,86% { transform: translate(-24%,-22%) rotate(-21deg); } }
+@keyframes ninja-half-down { 0%,44%,100% { transform: none; } 64%,86% { transform: translate(23%,21%) rotate(25deg); } }
+@keyframes ninja-swipe { 0%,43%,68%,100% { opacity: 0; transform: rotate(-45deg) scaleX(0); } 50%,55% { opacity: 1; transform: rotate(-45deg) scaleX(1); } 63% { opacity: 0; transform: rotate(-45deg) scaleX(1.05); } }
+@keyframes ninja-hit { 0%,47%,85%,100% { opacity: 0; transform: scale(.65) rotate(-14deg); } 55% { opacity: 1; transform: scale(1.2) rotate(8deg); } 65%,75% { opacity: 1; transform: scale(1) rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ninja-banner * { animation: none !important; }
+  .ninja-melon i:first-child { transform: translate(-6%,-6%); }
+  .ninja-melon i:last-child { transform: translate(6%,6%); }
+  .ninja-swipe { transform: rotate(-45deg); }
+}
 @media(max-width:520px){.clock-home-card{grid-template-columns:96px 1fr;gap:8px}.clock-card-art{max-width:110px}}

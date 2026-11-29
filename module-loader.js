@@ -130,7 +130,7 @@
     quest: { css: ["quest.css?v=20261124-quest1"], js: ["quest.js?v=20261124-quest1"], ready: () => !!window.JacobQuest },
     angles: {
       css: ["angles.css?v=20261105-angles2", "angle-games.css?v=20261128-ninja"],
-      js: ["angles-core.js?v=20261105-angles2", "angles.js?v=20261108-i18n2"],
+      js: ["angles-core.js?v=20261105-angles2", "angles.js?v=20261129-villy"],
       ready: () => !!window.JacobAngles && !!window.JacobAnglesCore,
     },
     "angle-battleship": {
