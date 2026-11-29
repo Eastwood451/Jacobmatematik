@@ -699,7 +699,7 @@
     const startKey = typeof options.start === "string" ? options.start : "";
     const directStart = startKey && startKey !== "hub" ? startKey : null;
     const publicOnly = Boolean(options.publicOnly);
-    const publicGames = new Set(["lesson", "words", "stop"]);
+    const publicGames = new Set(["lesson", "words", "stop", "ninja"]);
     const allowed = key => !publicOnly || publicGames.has(key);
     let childDispose = null;
     let disposed = false;
@@ -745,11 +745,11 @@
                 <strong>Dennis med bind for øjnene</strong>
                 <small>Drej og gå – find fisken på kortet.</small>
               </button>`}
-              ${publicOnly ? "" : `              <button type="button" class="ag-hub-card" data-ang-hub="ninja">
+              <button type="button" class="ag-hub-card" data-ang-hub="ninja">
                 <span class="ag-hub-icon">🥷</span>
                 <strong>Villy Vinkelninja</strong>
                 <small>Fruit Ninja-snit: swipe den rigtige vinkel.</small>
-              </button>`}
+              </button>
               <button type="button" class="ag-hub-card" data-ang-hub="words">
                 <span class="ag-hub-icon">📝</span>
                 <strong>Vinkel-ord</strong>
