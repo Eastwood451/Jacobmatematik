@@ -35,7 +35,7 @@ assert.match(app, /return canPlayRunner\(\) \? `<button[^`]*data-action="fractio
 assert.match(app, /if \(!canPlayRunner\(\)\) \{ state\.view=/, "renderRunner er gated");
 assert.match(app, /action === "fraction-runner" \? canPlayRunner/, "action er gated");
 assert.match(app, /runner:'\[data-action="fraction-runner"\]'/, "?start=runner bruger samme action som kortet");
-assert.match(app, /anglesCard\(\) \+ runnerCard\(\)/, "kortet ligger ved Vinkler i Andre genveje");
+assert.match(app, /anglesCard\(\) \+ incomingCard\(\) \+ runnerCard\(\)/, "kortet ligger ved Vinkler i Andre genveje");
 assert.match(app, /"fraction-runner":"Brøk-løb"/, "tracking-navn");
 assert.match(app, /const SKAK_BANNER_PUBLIC = true;\n\s*const canSeeSkakBanner = \(\) => SKAK_BANNER_PUBLIC \? canPlaySkak\(\) : canPlayRunner\(\)/, "skak-banneret styres med ét flag");
 assert.match(app, /canPlayRunner\(\) \? `<a class="home-game-banner runner-banner"[^`]*data-action="fraction-runner"/, "brøk-banneret bruger samme gate som kortet");
@@ -44,8 +44,8 @@ assert.match(app, /if \(isGuest\(\) \|\| !state\.user\) return ""/, "gæster og 
 const homeCss = fs.readFileSync("styles.css", "utf8");
 assert.doesNotMatch(homeCss, /student-home-layout::before/, "hjemmets baggrund har ikke et afklippet lag mellem kolonnerne");
 assert.match(homeCss, /body\.site-authenticated:has\(\.student-home-layout\)\{[^}]*linear-gradient\(180deg,#fcf7ee 0%,#f7efe3 55%,#faf4ea 100%\)/, "hjemskærmen har én lodret baggrund");
-assert.match(app, /assets\/brok-loeb\/obbe-back\.webp/, "Øbbe bagfra");
-assert.match(app, /assets\/brok-loeb\/erling\.webp/, "forhindring på vejen");
+assert.match(app, /assets\/brok-loeb\/banner-loop\.mp4/, "banneret viser et gameplay-loop");
+assert.match(app, /assets\/brok-loeb\/banner-loop-poster\.webp/, "banneret har en poster");
 assert.match(app, /assets\/figurer\/skak\/w-p\.webp/, "pingvin-brik");
 assert.match(app, /assets\/figurer\/skak\/w-b\.webp/, "puddel-brik");
 assert.match(app, /assets\/figurer\/skak\/w-q\.webp/, "superhelt-brik");
@@ -96,6 +96,7 @@ const css = ["styles.css", "cinematic-theme.css", "brok-loeb.css"].map((p) => fs
     await page.evaluate(() => { window.JacobBackend = { configured: false }; window.__track = []; window.jmTrack = (name, props) => window.__track.push([name, props && props.exercise_id, props && props.exercise_name]); });
     await page.addScriptTag({ content: fs.readFileSync("brok-loeb-core.js", "utf8") });
     await page.addScriptTag({ content: fs.readFileSync("brok-loeb.js", "utf8") });
+    await page.addScriptTag({ content: fs.readFileSync("negative-number-line.js", "utf8") });
     await page.addScriptTag({ content: source });
     await page.evaluate(() => {
       window.JacobSkak = { mount(root, opts) { root.innerHTML = '<button type="button" data-sk-exit>Tilbage</button>'; root.querySelector("[data-sk-exit]").onclick = () => opts.onExit(); return () => {}; } };
@@ -108,7 +109,7 @@ const css = ["styles.css", "cinematic-theme.css", "brok-loeb.css"].map((p) => fs
     assert.equal(await page.locator(".runner-card").count(), 1, "Jacobs elevprofil ser kortet");
     assert.equal(await page.locator(".runner-banner").count(), 1, "Jacobs elevprofil ser Brøk-løb-banneret");
     assert.equal(await page.locator(".skak-banner").count(), 1, "Jacobs elevprofil ser Skak-banneret");
-    assert.equal(await page.locator(".home-game-links > *").count(), 4, "banner-rækken har de to eksisterende plus Brøk-løb og Skak");
+    assert.equal(await page.locator(".home-game-links > *").count(), 5, "banner-rækken har FPS, Foodtruck, Incoming, Brøk-løb og Skak");
     assert.equal(await page.locator('[data-action="fraction-runner"]').first().evaluate((el) => el.classList.contains("runner-banner")), true, "?start=runner rammer banneret, som har samme action som kortet");
     const OUT = process.env.BL_OUT || "test-results/brok-loeb"; fs.mkdirSync(OUT, { recursive: true });
     await page.waitForFunction(() => [...document.querySelectorAll(".home-game-links img")].every((img) => img.complete && img.naturalWidth > 0));
@@ -173,8 +174,8 @@ const css = ["styles.css", "cinematic-theme.css", "brok-loeb.css"].map((p) => fs
       assert.equal(await page.locator(".runner-card").count(), 1, `${role} ${id} ser Brøk-løb-kortet`);
       assert.equal(await page.locator(".runner-banner").count(), 1, `${role} ${id} ser Brøk-løb-banneret`);
       assert.equal(await page.locator(".skak-banner").count(), 1, `${role} ${id} ser Skak-banneret`);
-      assert.equal(await page.locator(".home-game-links > *").count(), 4, `${role} ${id} ser alle fire hjemmebannere`);
-      assert.equal(await page.locator(".angles-card").count(), 0, "vinkler er stadig kun Jacobs profiler");
+      assert.equal(await page.locator(".home-game-links > *").count(), 5, `${role} ${id} ser alle fem hjemmebannere`);
+      assert.equal(await page.locator(".angles-card").count(), 1, "vinkler følger gameModuleEnabled ligesom de andre spil");
       if (id === "ordinary-student") {
         await page.waitForFunction(() => [...document.querySelectorAll(".home-game-links img")].every((img) => img.complete && img.naturalWidth > 0));
         await page.locator(".home-game-links").screenshot({ path: OUT + "/elev-banner-desktop.png" });
@@ -229,7 +230,7 @@ const css = ["styles.css", "cinematic-theme.css", "brok-loeb.css"].map((p) => fs
       await page.evaluate(() => { window.__t.state.view = "student"; window.__t.render(); });
       assert.equal(await page.locator(".runner-banner").count(), 1, `${label} ser Brøk-løb-banneret`);
       assert.equal(await page.locator(".skak-banner").count(), 1, `${label} ser Skak-banneret`);
-      if (role === "student" && id === "ordinary-student") assert.equal(await page.locator(".angles-card").count(), 0, "vinkler er ikke åbnet for almindelige elever");
+      if (role === "student" && id === "ordinary-student") assert.equal(await page.locator(".angles-card").count(), 1, "vinkler er åbnet for almindelige elever");
       await page.locator(".runner-banner").click();
       await page.locator("#brok-loeb-root [data-bl-start]").waitFor();
       await page.locator("[data-bl-ready]").waitFor();
