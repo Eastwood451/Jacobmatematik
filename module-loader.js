@@ -168,6 +168,11 @@
       js: ["dennis-audio.js?v=20261007-lyd1"],
       ready: () => true,
     },
+    negatives: {
+      css: ["negative-number-line.css?v=5"],
+      js: ["negative-number-line.js?v=20261129-talesyntese1"],
+      ready: () => typeof NegativeNumberLine === "function",
+    },
   };
 
   const loadedModules = new Set();

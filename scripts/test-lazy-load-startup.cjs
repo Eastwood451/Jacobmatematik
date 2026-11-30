@@ -43,6 +43,7 @@ const lazyJs = [
   'fraction-add-subtract.js', 'fraction-obbe.js', 'fps-trial-entry.js',
   'dennis-audio.js', 'obbe-coach.js', 'skak.js', 'skak-core.js', 'skak-chess-lib.js', 'skak-anim.js', 'angles.js', 'angles-core.js',
   'brok-loeb.js', 'brok-loeb-core.js',
+  'negative-number-line.js',
 ];
 for (const name of lazyJs) {
   assert.doesNotMatch(index, new RegExp(`src=["']${name.replace('.', '\\.')}`));
@@ -53,6 +54,7 @@ const lazyCss = [
   'marley.css', 'marley-addition.css', 'plus-penalhus.css', 'foodtruck.css',
   'pizza-friends.css', 'fraction-lesson.css', 'fraction-multiply.css',
   'fraction-simplify.css', 'fraction-add-subtract.css', 'fraction-obbe.css', 'skak.css', 'angles.css', 'brok-loeb.css',
+  'negative-number-line.css',
 ];
 for (const name of lazyCss) {
   assert.doesNotMatch(index, new RegExp(`href=["']${name.replace('.', '\\.')}`));
@@ -75,7 +77,7 @@ const sandbox = { window: {}, document: {
 sandbox.document.scripts = [];
 vm.runInNewContext(loaderSrc, sandbox);
 assert.equal(typeof sandbox.window.JacobModules.load, 'function');
-for (const key of ['marley', 'marley-addition', 'plus-penalhus', 'ten-friends', 'foodtruck', 'learn-fractions', 'obbe-coach', 'fps-trial-entry', 'dennis-audio', 'skak', 'angles', 'fraction-runner']) {
+for (const key of ['marley', 'marley-addition', 'plus-penalhus', 'ten-friends', 'foodtruck', 'learn-fractions', 'obbe-coach', 'fps-trial-entry', 'dennis-audio', 'skak', 'angles', 'fraction-runner', 'negatives']) {
   assert.ok(sandbox.window.JacobModules.modules[key], `missing module map: ${key}`);
 }
 
@@ -89,6 +91,7 @@ assert.match(app, /ensureModule\("foodtruck"/);
 assert.match(app, /ensureModule\("skak"/);
 assert.match(app, /ensureModule\("angles"/);
 assert.match(app, /ensureModule\("fraction-runner"/);
+assert.match(app, /ensureModule\("negatives"/);
 assert.match(app, /gameModuleEnabled/);
 assert.match(app, /JacobModules\?\.load\("fps-trial-entry"\)/);
 assert.match(app, /JacobModules\?\.load\("dennis-audio"\)/);

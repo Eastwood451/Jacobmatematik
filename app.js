@@ -589,6 +589,7 @@ multiplicationColumn: {
     if (name === "angle-ninja") return !!window.JacobAngleNinja && !!window.JacobAnglesCore;
     if (name === "angle-words") return !!window.JacobAngleWords && !!window.JacobAnglesCore;
     if (name === "angle-stop") return !!window.JacobAngleStop && !!window.JacobAnglesCore;
+    if (name === "negatives") return typeof NegativeNumberLine === "function";
     return false;
   }
   async function ensureModule(name, view) {
@@ -1495,6 +1496,22 @@ multiplicationColumn: {
     }
   }
 
+  function negativeNumberLineBanner() {
+    const ticks = ["−3", "−2", "−1", "0", "+1", "+2", "+3"];
+    return `<button type="button" class="topic-card negative-banner" data-topic="negatives">
+      <span class="nb-copy">
+        <span class="nb-topic" data-i18n-key="negative_banner_topic">Negative tal / Minus-tal</span>
+        <strong class="nb-title" data-i18n-key="negative_banner_title">Så let er det!</strong>
+        <span class="nb-cta"><span data-i18n-key="negative_banner_open">Prøv tallinjen</span> <span aria-hidden="true">↗</span></span>
+      </span>
+      <span class="nb-graph" aria-hidden="true">
+        <span class="nb-scale">
+          <span class="nb-arc"></span><span class="nb-hand"></span><span class="nb-pin"></span>
+          ${ticks.map(tick => `<span class="nb-tick"><span>${tick}</span></span>`).join("")}
+        </span>
+      </span>
+    </button>`;
+  }
   function renderTopicTower(availableTopics) {
     // Visual order runs from advanced topics at the top down to the foundation.
     const levels = [
@@ -1513,7 +1530,7 @@ multiplicationColumn: {
     ];
     const card = key => {
       const topic = TOPICS[key];
-      if (key === "negatives") return NegativeNumberLine.banner();
+      if (key === "negatives") return negativeNumberLineBanner();
       if (key === "clock") return clockCard();
       if (key === "tenFriends") return tenFriendsCard();
       if (key === "marleyAddition") return marleyAdditionCard();
@@ -1593,6 +1610,7 @@ multiplicationColumn: {
   }
 
   function renderStudentHome() { queueMicrotask(consumeDeepLink); syncTrackedExercise();
+    window.JacobModules?.loadCss?.("negative-number-line.css?v=5")?.catch(err => console.error(err));
     const availableTopics = isGuest() ? Object.keys(TOPICS).filter(topic => GUEST_TOPICS.has(topic)) : Object.keys(TOPICS);
     const stats = availableTopics.map(topic => ({ topic, ...getStats(state.user, topic) }));
     const total = practiceResults(state.user).length;
@@ -2304,6 +2322,32 @@ function finishColumnAdditionDrag(event, cancelled = false) {
     const count=state.sessionCorrect;
     app.innerHTML=`${header()}<div class="page exercise-page"><div class="exercise-head"><button class="btn secondary" data-action="home">← Vælg emne</button><span class="topic-tag">Minus-drill · drillere</span></div><section class="question-card subtraction-drill-complete"><div class="question-top"><span class="question-number">Drillerne er lært</span><div class="expression">✓</div><p class="hint">Du har lært alle de minusstykker, du tidligere har svaret forkert på. Flot trænet!</p></div><div class="answer-area"><button class="btn full" type="button" data-action="stop-subtraction-troubles">Tilbage til alle minusstykker</button><small>${count} korrekte svar i denne træningsrunde</small></div></section></div>`;
   }
+  async function mountNegativeNumberLine(task, cycleAnswers) {
+    const shell = loading => `${header()}<div class="page exercise-page">
+        <div class="exercise-head"><button class="btn secondary" data-action="home">← Vælg emne</button>${exerciseLeaderboardLink(task.topic)}<span class="topic-tag">Negative tal</span></div>
+        <section class="question-card negative-line">${loading ? '<p class="seo-loading" data-module-loading>Indlæser tallinjen...</p>' : ""}</section>
+        <div class="progress-row" aria-label="Svar i denne runde">${Array.from({length:10}, (_, i) => `<i class="progress-dot ${cycleAnswers[i] === true ? "correct" : cycleAnswers[i] === false ? "wrong" : ""}"></i>`).join("")}</div>
+      </div>`;
+    if (!moduleApiReady("negatives")) {
+      app.innerHTML = shell(true);
+      try {
+        if (!(await ensureModule("negatives", "exercise"))) return;
+      } catch (error) {
+        console.error(error);
+        app.innerHTML = moduleLoadError("Tallinjen kunne ikke indlæses. Prøv igen.");
+        return;
+      }
+      if (state.view !== "exercise" || state.task !== task) return;
+    }
+    app.innerHTML = shell(false);
+    negativeNumberLine = new NegativeNumberLine(app.querySelector(".negative-line"), task, state.questionNumber, async (value, guideDuration) => {
+      const saved = await submitAnswer(String(value), guideDuration);
+      if (saved && state.task === task) {
+        app.querySelectorAll(".progress-dot")[(state.questionNumber - 1) % 10]?.classList.add(value === task.answer ? "correct" : "wrong");
+      }
+      return saved;
+    });
+  }
   function renderExercise() {
     const task = state.task;
     if (MATRIX_DRILL_TOPICS.has(task?.topic)) { renderMatrixDrill(); return; }
@@ -2315,18 +2359,7 @@ function finishColumnAdditionDrag(event, cancelled = false) {
     const cycleStart = Math.floor((state.questionNumber - 1) / 10) * 10;
     const cycleAnswers = state.sessionAnswers.slice(cycleStart, cycleStart + 10);
     if (task.topic === "negatives") {
-      app.innerHTML = `${header()}<div class="page exercise-page">
-        <div class="exercise-head"><button class="btn secondary" data-action="home">← Vælg emne</button>${exerciseLeaderboardLink(task.topic)}<span class="topic-tag">Negative tal</span></div>
-        <section class="question-card negative-line"></section>
-        <div class="progress-row" aria-label="Svar i denne runde">${Array.from({length:10}, (_, i) => `<i class="progress-dot ${cycleAnswers[i] === true ? "correct" : cycleAnswers[i] === false ? "wrong" : ""}"></i>`).join("")}</div>
-      </div>`;
-      negativeNumberLine = new NegativeNumberLine(app.querySelector(".negative-line"), task, state.questionNumber, async (value, guideDuration) => {
-        const saved = await submitAnswer(String(value), guideDuration);
-        if (saved && state.task === task) {
-          app.querySelectorAll(".progress-dot")[(state.questionNumber - 1) % 10]?.classList.add(value === task.answer ? "correct" : "wrong");
-        }
-        return saved;
-      });
+      void mountNegativeNumberLine(task, cycleAnswers);
       return;
     }
     // Historikken følger den konkrete opgave. Fx vurderes 7 + 2 og 2 + 7 hver for sig.
